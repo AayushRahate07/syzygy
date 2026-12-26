@@ -1,0 +1,13 @@
+# results and temporary files
+output/
+__pycache__/
+*.nbi
+*.nbc
+
+# raw frames, stacks and 16-bit pictures: too large for git, and frame headers hold the observing location
+*.fit
+*.fits
+*.fts
+*.tif
+*.tiff
+data/
