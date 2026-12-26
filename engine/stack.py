@@ -15,7 +15,7 @@ from scipy import ndimage as nd
 
 from . import calibration
 from .calibration import CFA, load
-from .frames import mad
+from .frames import NARROW, mad
 
 DEBAYER_WB = (1.6, 1.3)                                   # rough red, blue gain while debayering
 CLOUDS = 2.2                                              # frames this much fainter than the typical one are left out
@@ -260,7 +260,7 @@ def _run(t, used, ref, s, log, work, H, W, need):
 
     def combine(kind_of, cuts_of):
         res, count, scales = {}, {}, {}
-        for ch in ("L", "R", "G", "B", "Ha", "RGB"):
+        for ch in ("L", "R", "G", "B", "Ha", "OIII", "SII", "RGB"):
             for short in (False, True):
                 ids = [i for i, r in enumerate(used) if r["ch"] == ch and r["short"] == short]
                 for j, c in enumerate(("R", "G", "B") if ch == "RGB" else (ch,)):
@@ -315,7 +315,8 @@ def _run(t, used, ref, s, log, work, H, W, need):
 
     # overexposed star centres come from the short frames
     full = np.zeros((H, W), bool)
-    for c in [c for c in res if not c.endswith("_short") and c != "Ha"]:
+    wide = [c for c in res if not c.endswith("_short") and c not in NARROW]
+    for c in wide or [c for c in res if not c.endswith("_short")]:
         sat = res[c][2]
         if c + "_short" in res:
             a, b = star_flux(res[c][0], pts), star_flux(res[c + "_short"][0], pts)
@@ -333,7 +334,7 @@ def _run(t, used, ref, s, log, work, H, W, need):
     sl = (slice(ys[0] + 6, ys[-1] - 6), slice(xs[0] + 6, xs[-1] - 6))
     d = t.out + "/stacks"
     os.makedirs(d, exist_ok=True)
-    for old in ("L", "R", "G", "B", "Ha"):                # stacks of an earlier run with other filters
+    for old in ("L", "R", "G", "B", "Ha", "OIII", "SII"):                # stacks of an earlier run with other filters
         if old not in res and os.path.exists(f"{d}/{old}.fit"):
             os.remove(f"{d}/{old}.fit")
     h0 = fits.getheader(ref["path"])

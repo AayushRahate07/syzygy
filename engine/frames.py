@@ -16,7 +16,8 @@ def mad(a):
     return 1.4826 * np.median(abs(a - np.median(a)))
 
 
-USED = ("L", "R", "G", "B", "Ha", "RGB")                  # channels the pipeline can work with
+USED = ("L", "R", "G", "B", "Ha", "OIII", "SII", "RGB")   # channels the pipeline can work with
+NARROW = ("Ha", "OIII", "SII")                            # light of a single gas
 
 
 def channel(name, osc):
@@ -24,6 +25,10 @@ def channel(name, osc):
     low = name.lower().replace("-", " ").replace("_", " ").split()
     if "ha" in low or "halpha" in low or low == ["h"] or low[:2] == ["h", "alpha"]:
         return "Ha"
+    word = "".join(low)
+    for gas, names in (("OIII", ("oiii", "o3")), ("SII", ("sii", "s2"))):
+        if word.startswith(names):
+            return gas
     if osc:
         return "RGB"
     known = {"l": "L", "lum": "L", "luminance": "L", "clear": "L", "none": "L", "r": "R", "red": "R", "g": "G", "green": "G",
@@ -182,7 +187,7 @@ def match(s, xy, tree):
 
 def align_all(frames):
     good = [r for r in frames if not r["bad"] and not r["short"]]
-    pool = [r for r in good if r["ch"] in ("L", "RGB")] or [r for r in good if r["ch"] == "G"] or good
+    pool = [r for r in good if r["ch"] in ("L", "RGB")] or [r for r in good if r["ch"] == "G"] or [r for r in good if r["ch"] == "Ha"] or good
     ref = min(pool, key=lambda r: r["major"] / r["ratio"] ** .5)
     xy = np.array(ref["stars"])[:, :2]
     tree = cKDTree(xy)

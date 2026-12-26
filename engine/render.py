@@ -1,7 +1,9 @@
 """Stacks to finished picture: chooses the renderer for the kind of target and measures the result."""
+import os
+
 import numpy as np
 
-from . import cluster, comet, galaxy, nebula
+from . import cluster, comet, galaxy, narrow, nebula
 from . import prepare as pr
 from .frames import mad
 from .prepare import MILKY_WAY, STAR_COLOUR, expected_star  # noqa: F401  (older target scripts import from here)
@@ -32,6 +34,8 @@ def measure(out, empty, body, t):
 def render(t, s, log):
     np.seterr(all="ignore")
     kind = {"galaxy": galaxy, "nebula": nebula, "cluster": cluster, "comet": comet}.get(t.kind, galaxy)
+    if not os.path.exists(t.out + "/stacks/G.fit") and narrow.available(t):
+        kind = narrow
     out, (cx, cy), empty, body = kind.render(t, s, log)
     H, W = empty.shape
     size = t.obj["size"] if t.obj else 12.

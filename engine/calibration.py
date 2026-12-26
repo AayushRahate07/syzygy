@@ -104,7 +104,8 @@ def masters(cal, frames, log):
     D = [c for c in sets["dark"] if c["exp"] >= 30 and np.median(master(c["path"])) < sky + 3000]
     if len(D) < len(sets["dark"]):
         log(f"   {len(sets['dark']) - len(D)} dark files not used (too bright or too short)")
-    ready = [c for c in D if c["ready"] and abs(c["exp"] - light["exp"]) < .1 * light["exp"] and np.median(master(c["path"])) < sky]
+    ready = [c for c in D if c["ready"] and abs(c["exp"] - light["exp"]) < .1 * light["exp"]
+             and np.median(master(c["path"])) < 1.03 * sky]        # through gas filters the sky is hardly brighter than a dark
     bad = None
     if good:
         base = np.mean([master(c["path"]) for c in good], 0)

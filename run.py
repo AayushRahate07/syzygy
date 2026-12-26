@@ -44,10 +44,11 @@ class Target:
         self.opt = settings.options(self.json)
         files = fr.scan(self.folder)
         self.lights = [f for f in files if f["kind"] == "light"]
-        other = sorted({f["ch"] for f in self.lights if f["ch"] not in fr.USED})
+        fits = lambda f: f["ch"] in fr.USED and not (f["osc"] and f["ch"] in ("OIII", "SII"))
+        other = [f["ch"] for f in self.lights if not fits(f)]
         if other:
-            log(f"   {sum(f['ch'] in other for f in self.lights)} frames left out, filter not supported: {', '.join(other)}")
-            self.lights = [f for f in self.lights if f["ch"] in fr.USED]
+            log(f"   {len(other)} frames left out, filter not supported: {', '.join(sorted(set(other)))}")
+            self.lights = [f for f in self.lights if fits(f)]
         if not self.lights:
             sys.exit("No light frames found.")
         self.cal = [f for f in files if f["kind"] != "light"]
@@ -58,6 +59,8 @@ class Target:
         num = lambda v: float(v) if isinstance(v, (int, float)) else None
         self.obj, how = catalog.identify([self.name] + [a["object"]], num(a["ra"]), num(a["dec"]))
         self.kind = self.opt.get("type") or (self.obj["type"] if self.obj else "unknown")
+        if {f["ch"] for f in self.lights} <= set(fr.NARROW):   # only gas filters: whatever its name, it is a nebula
+            self.kind = "nebula"
         self.scale = 206.265 * a["pix"] / a["focal"] if a["focal"] and a["pix"] else None
         log(f"{self.name}: {self.obj['name'] if self.obj else 'unknown object'} ({self.kind}, found by {how}), "
             f"{len(self.lights)} lights, {'colour' if a['osc'] else 'mono'} camera, "

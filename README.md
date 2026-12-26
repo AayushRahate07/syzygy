@@ -56,6 +56,7 @@ Examples made with it are in `pictures/`.
 | Colours | red, green and blue are lined up tile by tile, then balanced on field stars | `engine/prepare.py` |
 | Galaxies | finds all galaxies in the field, tells spirals from smooth ones, keeps knots and cores, removes specks | `engine/galaxy.py` |
 | Nebulae | with Ha: hydrogen makes the picture and G and B add oxygen; without: all colours together | `engine/nebula.py` |
+| Gas filters | Ha, OIII and SII without any colour frames: brightness from all gases, colour from the gas that dominates | `engine/narrow.py` |
 | Star clusters | no star is ever removed; one stretch for the whole picture | `engine/cluster.py` |
 | Comets | recognised by name (such as C/2023 P1); followed through all frames, so that comet and stars are both sharp | `engine/comet.py` |
 
@@ -75,6 +76,26 @@ of one minute, taken with the comet only 11 to 15 degrees above the horizon.
 
 Both pictures come from the same raw frames. Still visible: a faint smear below the brightest stars and a faint dust
 shadow at the top right.
+
+## How it improves: the Tadpole Nebula
+
+IC 410 through gas filters only: 53 frames of Ha, 64 of OIII and 65 of SII, five minutes each, about 15 hours in all.
+
+![Tadpole Nebula before and after](pictures/tadpole_before_after.jpg)
+
+| | Before | After |
+|---|---|---|
+| Filters | OIII and SII could not be used | Ha, OIII and SII, each with its own flat |
+| Edges | bright haze: the camera's own glow during long exposures | removed with the master dark, which had been skipped because the sky was no brighter than the dark itself |
+| Colour | the gases were added up, so everything turned pale where they overlap | the strongest gas at each place decides the colour |
+| Detail | smoothed equally in all filters | the cleanest gas, here hydrogen, carries the fine detail |
+
+Two colour styles: *natural* (hydrogen red, oxygen teal, with the contrast between them raised) is the default. *Hubble
+style* (sulphur red, hydrogen gold, oxygen blue) is false colour; switch it on in `targets/<folder name>.json`:
+
+    { "settings": { "hubble": 1 } }
+
+Still visible: stars take on a slight tint, and there is some fine grain at full size.
 
 ## Changing the look
 
@@ -96,7 +117,8 @@ with a message. Each preview also saves a `preview<N>.json` with the settings an
 - Colour cameras: RGGB only. Tested with ZWO ASI533 (mono and colour) and ASI1600 mono.
 - The catalogue has about 55 objects; others are treated as galaxies unless `type` is set.
 - Star clusters have only been tested on M13, comets only on C/2023 P1. Ha is ignored for galaxies, clusters and comets.
-- Filters: L, R, G, B and Ha. Frames through others, such as OIII and SII, are left out with a message.
+- Filters: L, R, G, B, Ha, OIII and SII; frames through others are left out with a message. OIII and SII are used only
+  without colour frames, need a mono camera, and have been tested on IC 410 only.
 - Hydrogen colour is a fixed, measured colour, not taken from each data set.
 - Without flats dust shadows stay, and very faint outer glow may be lost.
 
