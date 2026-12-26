@@ -8,7 +8,7 @@ import numpy as np
 from astropy.io import fits
 from scipy import ndimage as nd
 
-from .frames import mad
+from .frames import USED, mad
 
 SAME = np.zeros((5, 5), bool)
 SAME[::2, ::2] = True
@@ -85,6 +85,8 @@ def masters(cal, frames, log):
     # flats: neither overexposed nor nearly black; ready-made masters were checked when they were made
     F = {}
     for c in sets["flat"]:
+        if c["ch"] not in USED:
+            continue                                      # OIII, SII and other filters say nothing about these frames
         if c["ch"] not in {r["ch"] for r in frames} and any(x["ch"] in {r["ch"] for r in frames} for x in sets["flat"]):
             continue                                      # a filter that is not needed
         f = master(c["path"])

@@ -44,6 +44,10 @@ class Target:
         self.opt = settings.options(self.json)
         files = fr.scan(self.folder)
         self.lights = [f for f in files if f["kind"] == "light"]
+        other = sorted({f["ch"] for f in self.lights if f["ch"] not in fr.USED})
+        if other:
+            log(f"   {sum(f['ch'] in other for f in self.lights)} frames left out, filter not supported: {', '.join(other)}")
+            self.lights = [f for f in self.lights if f["ch"] in fr.USED]
         if not self.lights:
             sys.exit("No light frames found.")
         self.cal = [f for f in files if f["kind"] != "light"]

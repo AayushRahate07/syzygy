@@ -35,6 +35,8 @@ PRESETS = dict(
                 contrast_large=.15, saturation=.95, star_strength=.86, star_soft=30.0, star_saturation=.65),
     # clusters use only these values
     cluster=dict(sky_brightness=.024, noise=1.0, saturation=1.3, star_strength=1.0, star_soft=14.0, warmth=1.035),
+    comet=dict(object_level=.36, sharpen_steps=2, contrast_small=.08, contrast_medium=.15, contrast_large=.12, saturation=.85,
+               star_strength=.9, star_soft=18.0),
     unknown={})
 
 

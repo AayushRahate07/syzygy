@@ -16,6 +16,23 @@ def mad(a):
     return 1.4826 * np.median(abs(a - np.median(a)))
 
 
+USED = ("L", "R", "G", "B", "Ha", "RGB")                  # channels the pipeline can work with
+
+
+def channel(name, osc):
+    """Channel of a filter name. A filter it does not know keeps its own name: it must never pass for L."""
+    low = name.lower().replace("-", " ").replace("_", " ").split()
+    if "ha" in low or "halpha" in low or low == ["h"] or low[:2] == ["h", "alpha"]:
+        return "Ha"
+    if osc:
+        return "RGB"
+    known = {"l": "L", "lum": "L", "luminance": "L", "clear": "L", "none": "L", "r": "R", "red": "R", "g": "G", "green": "G",
+             "b": "B", "blue": "B"}
+    if "uv" in low and "ir" in low:                       # a UV/IR blocking filter lets all visible light through
+        return "L"
+    return known.get(low[0] if low else "l", name)
+
+
 def describe(path):
     h = fits.getheader(path)
     if h.get("NAXIS") != 2 or "NCOMBINE" in h:
@@ -30,15 +47,7 @@ def describe(path):
     if kind == "dark" and exp < .001:
         kind = "bias"
     osc = bool(str(h.get("BAYERPAT", "") or "").strip())
-    f = str(h.get("FILTER", "") or "").strip()
-    low = f.lower().replace("-", " ").split()
-    if "ha" in low or "halpha" in low or "h" == f.lower():
-        ch = "Ha"
-    elif osc:
-        ch = "RGB"
-    else:
-        ch = {"l": "L", "lum": "L", "luminance": "L", "r": "R", "red": "R", "g": "G", "green": "G",
-              "b": "B", "blue": "B"}.get(f.lower(), "L")
+    ch = channel(str(h.get("FILTER", "") or "").strip(), osc)
     return dict(path=path, name=os.path.splitext(os.path.basename(path))[0], kind=kind, exp=exp, osc=osc, ch=ch,
                 bayer=str(h.get("BAYERPAT", "") or "").strip(), camera=h.get("INSTRUME"), gain=h.get("GAIN"),
                 offset=h.get("OFFSET"), scope=h.get("TELESCOP"), focal=float(h.get("FOCALLEN") or 0),

@@ -134,28 +134,8 @@ def separate(L, I, full, n, blur, big, pts, limit, log):
     return hard, real, np.isin(lab, inside[inside > 0])
 
 
-def render(t, s, log):
-    I, lum, _, full, flats = pr.load(t)
-    H, W = full.shape
-    order = 4 if flats == "none" else 2
-    skip = pr.object_mask(I.mean(0) if lum is None else lum, order)
-    log(f"   sky measured on {100 * (~skip).mean():.0f}% of the field (flats: {flats})")
-    planes = parallel(lambda c: c - pr.sky_fit(c, skip, order)[0], [*I] + ([lum] if lum is not None else []))
-    big = pr.grow(skip, (H, W), 32, 0)
-    for c in planes:
-        level_edges(c, big)
-        level_sky(c, big, mad(c[::3, ::3]))
-    I, lum = np.stack(planes[:3]), planes[3] if lum is not None else None
-    I, lum = pr.line_up(I, lum, log)
-    pts = pr.field_stars(I, I[1] if lum is None else lum, full, big)
-    I, L, n, blur = pr.balance(t, I, lum, pts, log)
-    hard, real, smooth = separate(L, I, full, n, blur, big, pts, s["star_limit"], log)
-    fill = filler(hard)
-    C = np.stack(parallel(fill, [*I], 3))
-    level_colour(I, C, n, big, smooth)
-    S = fill(L)
-
-    empty = ~hard & ~big
+def develop(S, C, n, blur, big, empty, s, log, stars=None, green=False):
+    """Starless linear picture S and its colours C to the finished object: clean, sharpen, stretch, colour."""
     C = C - np.array([np.median(c[empty][::7]) for c in C])[:, None, None]      # true zero of each colour
     jobs = [S] + ([deconvolve(S, n, blur, s["sharpen_steps"])] if s["sharpen_steps"] else [])
     clean, *sharp = parallel(lambda a: wavelet_clean(a, empty, s["noise"]), jobs, 2)
@@ -167,7 +147,9 @@ def render(t, s, log):
     clean = clean - np.median(clean[empty][::7])
 
     # brightness: arcsinh curve through the object's typical level, cores kept below white
-    body = (sn > 8) & big & ~nd.binary_dilation(real, iterations=6)
+    body = (sn > 8) & big
+    if stars is not None:
+        body &= ~nd.binary_dilation(stars, iterations=6)
     light = nd.median_filter(clean[::3, ::3], 5)[body[::3, ::3]] / n          # without stars and knots
     ref, core = (float(np.percentile(light, q)) for q in (65, 99.95)) if light.size > 300 else (20., 100.)
     soft, gam, sky = s["stretch_soft"], s["glow_gamma"], s["sky_brightness"]
@@ -194,11 +176,37 @@ def render(t, s, log):
     a, b, c = np.clip((sn - 10) / 25, 0, 1), np.clip((sn - 3) / 8, 0, 1), np.clip((wide - 1.2) / 3, 0, 1)
     A = np.maximum(np.stack(parallel(lambda z: g(z, 2.5) * a + (1 - a) * (
         g(z, 7) * b + (1 - b) * (g(z, 22) * c + (1 - c) * g(z, 50))), C, 3), -1), 0)
-    A[..., 1] = np.clip(A[..., 1], A[..., ::2].min(-1), A[..., ::2].max(-1))       # starlight is never green
+    if not green:                                         # starlight is never green; the gas of a comet is
+        A[..., 1] = np.clip(A[..., 1], A[..., ::2].min(-1), A[..., ::2].max(-1))
     fade = np.clip((g(clean, 20) / n - .3) / 2, 0, 1)
     fade = (fade * fade * (3 - 2 * fade))[..., None]
-    q = np.clip(colour_ratio(A, .5 * n, s["saturation"]), .6, 1.45)
-    obj = tint(v, 1 + (q - 1) * fade)
+    q = np.clip(colour_ratio(A, .5 * n, s["saturation"]), *((.35, 1.7) if green else (.6, 1.45)))
+    return tint(v, 1 + (q - 1) * fade), body
+
+
+def render(t, s, log):
+    I, lum, _, full, flats = pr.load(t)
+    H, W = full.shape
+    order = 4 if flats == "none" else 2
+    skip = pr.object_mask(I.mean(0) if lum is None else lum, order)
+    log(f"   sky measured on {100 * (~skip).mean():.0f}% of the field (flats: {flats})")
+    planes = parallel(lambda c: c - pr.sky_fit(c, skip, order)[0], [*I] + ([lum] if lum is not None else []))
+    big = pr.grow(skip, (H, W), 32, 0)
+    for c in planes:
+        level_edges(c, big)
+        level_sky(c, big, mad(c[::3, ::3]))
+    I, lum = np.stack(planes[:3]), planes[3] if lum is not None else None
+    I, lum = pr.line_up(I, lum, log)
+    pts = pr.field_stars(I, I[1] if lum is None else lum, full, big)
+    I, L, n, blur = pr.balance(t, I, lum, pts, log)
+    hard, real, smooth = separate(L, I, full, n, blur, big, pts, s["star_limit"], log)
+    fill = filler(hard)
+    C = np.stack(parallel(fill, [*I], 3))
+    level_colour(I, C, n, big, smooth)
+    S = fill(L)
+
+    empty = ~hard & ~big
+    obj, body = develop(S, C, n, blur, big, empty, s, log, real)
 
     # stars: gentle stretch keeps them small; one even colour per star
     fine = g(L, .6)

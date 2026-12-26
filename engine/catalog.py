@@ -74,6 +74,10 @@ for row in ROWS.strip().splitlines():
 
 def identify(names, ra=None, dec=None):
     """Match by name first (a full catalogue number, so M1 never matches M101), then by position."""
+    for text in names:                                    # comets are recognised by their name: they have no fixed place
+        m = re.search(r"(?<![A-Z])[CPXI][/_ -]?(1[89]|20)\d\d[_ -]?[A-Z]{1,2}\d*|\b\d{1,3}P/|\bCOMET\b", (text or "").upper())
+        if m:
+            return dict(name=text.strip() or m.group(0), keys=[], type="comet", size=20., ra=ra or 0., dec=dec or 0.), "name"
     by_name = None
     for text in names:
         ids = [_key(a + b) for a, b in re.findall(r"\b(NGC|IC|M|SH2)[ _-]*0*(\d+)", (text or "").upper())]

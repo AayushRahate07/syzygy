@@ -28,6 +28,12 @@ def load(t):
     return np.stack([get(c) for c in "RGB"]), get("L"), get("Ha"), get("overexposed") > 0, flats
 
 
+def load_stars(t):
+    """Star stacks of a comet: the same frames without the comet."""
+    get = lambda c: fits.getdata(f"{t.out}/stacks/stars_{c}.fit").astype("f4")
+    return np.stack([get(c) for c in "RGB"]), get("L") if os.path.exists(f"{t.out}/stacks/stars_L.fit") else None
+
+
 def binned(a, b, p):
     h, w = a.shape[0] // b, a.shape[1] // b
     return np.percentile(a[:h * b, :w * b].reshape(h, b, w, b).transpose(0, 2, 1, 3).reshape(h, w, -1), p, -1).astype("f4")
@@ -106,7 +112,7 @@ def line_up(I, lum, log):
     return P[:3], (P[3] if lum is not None else None)
 
 
-def balance(t, I, lum, pts, log):
+def balance(t, I, lum, pts, log, gains=False):
     """Colour balance from field stars, then one brightness image from all colours (and L)."""
     f = np.array([star_flux(c, pts, 9) for c in ([*I] + ([lum] if lum is not None else []))]) if len(pts) >= 12 else None
     kr = kb = kl = 1.
@@ -128,7 +134,7 @@ def balance(t, I, lum, pts, log):
         L += np.float32(k) * c
     n, blur = float(mad(L[::3, ::3])), star_width(L, pts)
     log(f"   colour balance from {len(pts)} stars: red x{kr:.2f} blue x{kb:.2f}; star blur {blur:.1f} px; noise {n:.1f}")
-    return I, L, n, blur
+    return (I, L, n, blur, (kr, 1., kb, kl)) if gains else (I, L, n, blur)
 
 
 def discs(shape, ys, xs, radii):

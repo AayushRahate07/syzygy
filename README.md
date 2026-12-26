@@ -3,8 +3,8 @@
 *Where starlight falls into line.*
 
 Syzygy takes the raw FITS frames of one target and produces a finished 16-bit picture. It rejects bad frames, picks
-matching calibration files, aligns and stacks the rest, then renders the result with settings for galaxies, nebulae
-or star clusters.
+matching calibration files, aligns and stacks the rest, then renders the result with settings for galaxies, nebulae,
+star clusters or comets.
 
 It works with colour (RGGB) and mono cameras, and stacks hundreds of frames without needing much memory. Brightness
 and noise reduction are set from measurements of each picture, and the look can be changed per target with a small
@@ -57,6 +57,24 @@ Examples made with it are in `pictures/`.
 | Galaxies | finds all galaxies in the field, tells spirals from smooth ones, keeps knots and cores, removes specks | `engine/galaxy.py` |
 | Nebulae | with Ha: hydrogen makes the picture and G and B add oxygen; without: all colours together | `engine/nebula.py` |
 | Star clusters | no star is ever removed; one stretch for the whole picture | `engine/cluster.py` |
+| Comets | recognised by name (such as C/2023 P1); followed through all frames, so that comet and stars are both sharp | `engine/comet.py` |
+
+## How it improves: the comet
+
+Every new kind of target shows what is still missing. Comet C/2023 P1 (Nishimura) was a surprise test: twenty frames
+of one minute, taken with the comet only 11 to 15 degrees above the horizon.
+
+![Comet Nishimura before and after comet mode](pictures/comet_before_after.jpg)
+
+| | Before | After |
+|---|---|---|
+| Alignment | on the stars only, so the moving head landed in a new place in every frame | on the comet (11.7 pixels per minute, followed to 0.7 pixels) and on the stars |
+| Head | striped, with holes where its centre was removed as if it were a star | one clean glow |
+| Tail | smeared | separate rays |
+| Flats | OIII and SII flats were mixed into L | each filter uses its own flat |
+
+Both pictures come from the same raw frames. Still visible: a faint smear below the brightest stars and a faint dust
+shadow at the top right.
 
 ## Changing the look
 
@@ -77,6 +95,13 @@ with a message. Each preview also saves a `preview<N>.json` with the settings an
 
 - Colour cameras: RGGB only. Tested with ZWO ASI533 (mono and colour) and ASI1600 mono.
 - The catalogue has about 55 objects; others are treated as galaxies unless `type` is set.
-- Star clusters have only been tested on M13. Ha is ignored for galaxies and clusters.
+- Star clusters have only been tested on M13, comets only on C/2023 P1. Ha is ignored for galaxies, clusters and comets.
+- Filters: L, R, G, B and Ha. Frames through others, such as OIII and SII, are left out with a message.
 - Hydrogen colour is a fixed, measured colour, not taken from each data set.
 - Without flats dust shadows stay, and very faint outer glow may be lost.
+
+## After changing the code
+
+    python tests/same_pictures.py output
+
+renders every target from its stacks again and reports pictures that no longer match the approved ones in `pictures/`.

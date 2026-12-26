@@ -256,37 +256,62 @@ def _run(t, used, ref, s, log, work, H, W, need):
 
     log("4. Stacking")
     variance = adu_step(used[0]["path"]) / max(used[0]["egain"], .05)
-    res, count, start = {}, {}, time.time()
-    for ch in ("L", "R", "G", "B", "Ha", "RGB"):
-        for short in (False, True):
-            ids = [i for i, r in enumerate(used) if r["ch"] == ch and r["short"] == short]
-            for j, c in enumerate(("R", "G", "B") if ch == "RGB" else (ch,)):
-                if not ids:
-                    continue
-                F = np.array([info[i][0][j] for i in ids])
-                typical = np.median(F, 0)
-                q = np.array([np.median((typical / f)[(typical > 0) & (f > 0)]) for f in F])
-                longest = max(used[i]["exp"] for i in ids)
-                keep = q < CLOUDS * np.median(q) * np.array([longest / used[i]["exp"] for i in ids])
-                if not keep.all():
-                    log(f"   {c}: {int((~keep).sum())} frames left out because of clouds")
-                q, use = q[keep], [i for i, k in zip(ids, keep) if k]
-                sd = np.array([info[i][1][j] for i in use]) * q
-                w0 = np.array([used[i]["major"] / max(used[i]["ratio"], .2) ** .5 for i in use]) ** -2. / sd ** 2
-                g = q * variance * (DEBAYER_WB[0] if ch == "RGB" and c == "R" else DEBAYER_WB[1] if ch == "RGB" and c == "B" else 1)
-                regs = [np.load(f"{work}/reg{i:04d}.npy", mmap_mode="r") for i in use]
-                cuts = [np.load(f"{work}/cut{i:04d}.npy") for i in use]
-                out, cover, allcut = np.empty((H, W), "f4"), np.empty((H, W), "f4"), np.empty((H, W), bool)
-                step = max(32, int(.35 * 2 ** 30 / (len(use) * W * 5)))
-                for y in range(0, H, step):
-                    C = np.stack([np.asarray(r[j, y:y + step], "f4") * np.float32(4 * a) for r, a in zip(regs, q)])
-                    cut = np.stack([np.unpackbits(k[y:y + step], axis=1, count=W).astype(bool) for k in cuts])
-                    merge(C, cut, sd, w0, g, s["clip_sigma"], out[y:y + step], cover[y:y + step], allcut[y:y + step])
-                del regs
-                name = c + ("_short" if short else "")
-                res[name], count[name] = (out, cover, allcut), use
-                log(f"   {name}: {len(use)} frames, {sum(used[i]['exp'] for i in use) / 60:.0f} min, "
-                    f"noise {mad((out - nd.median_filter(out, 3))[200:-200:3, 200:-200:3]):.1f}")
+    start = time.time()
+
+    def combine(kind_of, cuts_of):
+        res, count, scales = {}, {}, {}
+        for ch in ("L", "R", "G", "B", "Ha", "RGB"):
+            for short in (False, True):
+                ids = [i for i, r in enumerate(used) if r["ch"] == ch and r["short"] == short]
+                for j, c in enumerate(("R", "G", "B") if ch == "RGB" else (ch,)):
+                    if not ids:
+                        continue
+                    F = np.array([info[i][0][j] for i in ids])
+                    typical = np.median(F, 0)
+                    q = np.array([np.median((typical / f)[(typical > 0) & (f > 0)]) for f in F])
+                    longest = max(used[i]["exp"] for i in ids)
+                    keep = q < CLOUDS * np.median(q) * np.array([longest / used[i]["exp"] for i in ids])
+                    if not keep.all():
+                        log(f"   {c}: {int((~keep).sum())} frames left out because of clouds")
+                    q, use = q[keep], [i for i, k in zip(ids, keep) if k]
+                    sd = np.array([info[i][1][j] for i in use]) * q
+                    w0 = np.array([used[i]["major"] / max(used[i]["ratio"], .2) ** .5 for i in use]) ** -2. / sd ** 2
+                    g = q * variance * (DEBAYER_WB[0] if ch == "RGB" and c == "R" else DEBAYER_WB[1] if ch == "RGB" and c == "B" else 1)
+                    regs = [np.load(f"{work}/{kind_of}{i:04d}.npy", mmap_mode="r") for i in use]
+                    cuts = [np.load(f"{work}/{cuts_of}{i:04d}.npy") for i in use]
+                    out, cover, allcut = np.empty((H, W), "f4"), np.empty((H, W), "f4"), np.empty((H, W), bool)
+                    step = max(32, int(.35 * 2 ** 30 / (len(use) * W * 5)))
+                    for y in range(0, H, step):
+                        C = np.stack([np.asarray(r[j, y:y + step], "f4") * np.float32(4 * a) for r, a in zip(regs, q)])
+                        cut = np.stack([np.unpackbits(k[y:y + step], axis=1, count=W).astype(bool) for k in cuts])
+                        merge(C, cut, sd, w0, g, s["clip_sigma"], out[y:y + step], cover[y:y + step], allcut[y:y + step])
+                    del regs
+                    name = c + ("_short" if short else "")
+                    res[name], count[name], scales[name] = (out, cover, allcut), use, dict(zip(use, q))
+                    log(f"   {name}: {len(use)} frames, {sum(used[i]['exp'] for i in use) / 60:.0f} min, "
+                        f"noise {mad((out - nd.median_filter(out, 3))[200:-200:3, 200:-200:3]):.1f}")
+        return res, count, scales
+
+    stars = {}
+    if t.kind == "comet":
+        from . import comet
+        shift, place, path = comet.track(used, work, t.scale, log)
+        for i in range(len(used)):
+            comet.even_sky(work, i, path[i])
+        log("   finding the stars:")
+        first, _, _ = combine("reg", "cut")
+        comet.follow(used, work, shift, path, {c: comet.star_places(v[0]) for c, v in first.items()}, W)
+        del first
+        log("   following the comet:")
+        res, count, scales = combine("com", "comcut")
+        for c, (picture, _, _) in res.items():
+            for i in count[c]:
+                plane = "RGB".index(c[0]) if used[i]["ch"] == "RGB" else 0
+                comet.take_out(work, i, plane, shift[i], picture, scales[c][i])
+        log("   following the stars, comet taken out:")
+        stars, _, _ = combine("reg", "cut")
+    else:
+        res, count, _ = combine("reg", "cut")
 
     # overexposed star centres come from the short frames
     full = np.zeros((H, W), bool)
@@ -321,7 +346,10 @@ def _run(t, used, ref, s, log, work, H, W, need):
         h["EXPTIME"] = (sum(used[i]["exp"] for i in count[c]), "total integration (s)")
         h.add_history("Calibrated, star-aligned, sigma-clipped weighted mean; gradient NOT removed")
         fits.PrimaryHDU(res[c][0][sl].astype("f4"), h).writeto(f"{d}/{c}.fit", overwrite=True)
+    for c in [c for c in stars if not c.endswith("_short")]:
+        fits.PrimaryHDU(stars[c][0][sl].astype("f4")).writeto(f"{d}/stars_{c}.fit", overwrite=True)
     with open(d + "/info.json", "w") as f:
-        json.dump(dict(flats=kind != "none", flat_kind=kind), f)
+        json.dump(dict(flats=kind != "none", flat_kind=kind,
+                       **(dict(comet=[float(place[0] - sl[1].start), float(place[1] - sl[0].start)]) if stars else {})), f)
     fits.PrimaryHDU(full[sl].astype("u1")).writeto(d + "/overexposed.fit", overwrite=True)
     log(f"   picture {sl[1].stop - sl[1].start} x {sl[0].stop - sl[0].start}, stacked in {(time.time() - start) / 60:.1f} min")
