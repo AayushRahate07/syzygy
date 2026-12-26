@@ -1,5 +1,5 @@
 """
-AstroPipeline - RAW frames to finished image with fixed maths; settings come from presets.
+Syzygy - RAW frames to finished image with fixed maths; settings come from presets.
 
     python run.py check   "<target folder>"     identify the target, judge frames
     python run.py stack   "<target folder>"     calibrate, align, stack

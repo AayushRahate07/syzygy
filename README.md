@@ -1,7 +1,22 @@
-# Astra
+# Syzygy
 
-One pipeline for every target: RAW astro frames (FITS) in, finished picture out, with fixed maths. No AI touches
-the pixels. Target folders are only read; everything is written to `output/<target>`.
+*Where starlight falls into line.*
+
+Syzygy takes the raw FITS frames of one target and produces a finished 16-bit picture. It rejects bad frames, picks
+matching calibration files, aligns and stacks the rest, then renders the result with settings for galaxies, nebulae
+or star clusters.
+
+It works with colour (RGGB) and mono cameras, and stacks hundreds of frames without needing much memory. Brightness
+and noise reduction are set from measurements of each picture, and the look can be changed per target with a small
+settings file. The pictures come from fixed maths, not from generative AI.
+
+![Nine targets: earlier separate scripts above, Syzygy below](pictures/comparison_closeups.jpg)
+
+*In each pair: an earlier version above, Syzygy below.*
+
+## Use
+
+Target folders are only read; everything is written to `output/<target>`.
 
     python run.py auto    "../M27"      check + stack + preview
     python run.py check   "../M27"      only judge the frames
@@ -24,7 +39,7 @@ Put this folder next to the target folders; frames go into `<target>/data/lights
 
     M27/data/lights/*.fits
     M27/data/flats/*.fits
-    astra/run.py
+    syzygy/run.py
 
 Examples made with it are in `pictures/`.
 
