@@ -1,6 +1,6 @@
 <h1 align="center">Syzygy</h1>
 
-<p align="center"><em>Where starlight falls into line.</em></p>
+<p align="center"><em>Starlight stacked</em></p>
 
 <p align="center">
 Syzygy takes the raw FITS frames of one target and produces a finished 16-bit picture. It rejects bad frames, picks
@@ -190,8 +190,3 @@ with a message. Each preview also saves a `preview<N>.json` with the settings an
     python tests/same_pictures.py output
 
 renders every target from its stacks again and reports pictures that no longer match the approved ones in `pictures/`.
-
-<p align="center">
-  <br>
-  ✨ &nbsp; Made with patience, one clear night at a time &nbsp; ✨
-</p>
