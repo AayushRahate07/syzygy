@@ -55,7 +55,7 @@ Examples made with it are in `pictures/`.
 | Stacking | weights by noise and sharpness, rejects outliers and cloudy frames, short frames fill burnt-out stars | `engine/stack.py` |
 | Colours | red, green and blue are lined up tile by tile, then balanced on field stars | `engine/prepare.py` |
 | Galaxies | finds all galaxies in the field, tells spirals from smooth ones, keeps knots and cores, removes specks | `engine/galaxy.py` |
-| Nebulae | with Ha: hydrogen makes the picture and G and B add oxygen; without: all colours together | `engine/nebula.py` |
+| Nebulae | edited without stars, which are added back at the end; with Ha: hydrogen makes the picture and G and B add oxygen; without: all colours together | `engine/nebula.py` |
 | Gas filters | Ha, OIII and SII without any colour frames: brightness from all gases, colour from the gas that dominates | `engine/narrow.py` |
 | Star clusters | no star is ever removed; one stretch for the whole picture | `engine/cluster.py` |
 | Comets | recognised by name (such as C/2023 P1); followed through all frames, so that comet and stars are both sharp | `engine/comet.py` |
@@ -97,6 +97,33 @@ style* (sulphur red, hydrogen gold, oxygen blue) is false colour; switch it on i
 
 Still visible: stars take on a slight tint, and there is some fine grain at full size.
 
+## How it improves: the Wizard Nebula
+
+NGC 7380 in red, green and blue: 69 frames of two minutes, taken in very steady air.
+
+![Wizard Nebula before and after](pictures/wizard_before_after.jpg)
+
+| | Before | After |
+|---|---|---|
+| Finding stars | very sharp stars were taken for hot pixels: 19 found in the best frame, and stacking failed | 283 found in the same frame |
+| Faint stars | 15,834 stars removed; the faint ones stayed in the nebula and were coloured and sharpened with it | a second search for small round points, on mono data, removes about 16,000 more |
+| Bright stars | only their cores were removed; glow and spikes were sharpened like gas and broke into splinters and rings | taken out whole, with glow and spikes, and added back unsharpened |
+| Look | stars as bright as the nebula | dimmed for this target in `targets/NGC 7380.json` |
+
+The left picture was made after the first fix. The spikes are real: they come from the telescope. Still visible: gas that
+is a little soft at full size, and a blue glare at the right edge from a bright star just outside the picture.
+
+## Star diffraction spikes
+
+Bright stars in mono nebulae are now taken out whole: their core, glow and diffraction spikes. The glow is measured on
+the brightest stars and subtracted, so no disc is cut out of the gas, and the stars are added back unsharpened. This
+stops the sharpening from turning spikes into shards and rings. It is used only for mono nebulae (the Wizard Nebula
+so far). Colour nebulae, the narrowband Tadpole and galaxies still use the earlier star method, which can still leave
+rings around bright stars; a test of the new method on a colour nebula is the next step.
+
+The same change to hot-pixel detection also affects mono stacks only: a mono M63 stacked again from RAW differs from
+the approved picture by about 1 out of 255. Colour frames give the same keep-or-reject verdicts as before.
+
 ## Changing the look
 
 Create or edit `targets/<folder name>.json`. Only list what you want to change:
@@ -117,6 +144,7 @@ with a message. Each preview also saves a `preview<N>.json` with the settings an
 - Colour cameras: RGGB only. Tested with ZWO ASI533 (mono and colour) and ASI1600 mono.
 - The catalogue has about 55 objects; others are treated as galaxies unless `type` is set.
 - Star clusters have only been tested on M13, comets only on C/2023 P1. Ha is ignored for galaxies, clusters and comets.
+- The diffraction-spike method applies to mono nebulae only (tested on NGC 7380).
 - Filters: L, R, G, B, Ha, OIII and SII; frames through others are left out with a message. OIII and SII are used only
   without colour frames, need a mono camera, and have been tested on IC 410 only.
 - Hydrogen colour is a fixed, measured colour, not taken from each data set.

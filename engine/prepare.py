@@ -28,6 +28,15 @@ def load(t):
     return np.stack([get(c) for c in "RGB"]), get("L"), get("Ha"), get("overexposed") > 0, flats
 
 
+def is_mono(t):
+    """Stacks of a mono camera have finer noise and sharper stars than those of a colour camera."""
+    p = t.out + "/stacks/info.json"
+    if not os.path.exists(p):
+        return False
+    with open(p) as f:
+        return bool(json.load(f).get("mono", False))
+
+
 def load_stars(t):
     """Star stacks of a comet: the same frames without the comet."""
     get = lambda c: fits.getdata(f"{t.out}/stacks/stars_{c}.fit").astype("f4")

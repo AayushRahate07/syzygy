@@ -112,7 +112,7 @@ def measure(r):
         y, x = ys[i], xs[i]
         c = s[y - R:y + R + 1, x - R:x + R + 1]
         c = c - np.median(c[rad > .8 * R])
-        if p[y - 2:y + 3, x - 2:x + 3].max() > 50000 or (c > .5 * c[R, R]).sum() < 3 * w * w:
+        if p[y - 2:y + 3, x - 2:x + 3].max() > 50000 or (c > .5 * c[R, R]).sum() < (3 + w if not r["osc"] else 3 * w * w):   # mono: single hot pixels are gone already
             continue
         t = np.clip(c, 0, None) * G
         cy, cx = (t * Y).sum() / t.sum(), (t * X).sum() / t.sum()

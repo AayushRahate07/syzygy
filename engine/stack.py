@@ -241,8 +241,13 @@ def _run(t, used, ref, s, log, work, H, W, need):
         np.save(f"{work}/flat_{c}.npy", f)
     names = {c: f"flat_{c}" for c in flats}
     del base, flats, bad
-    pts = [(int(round(x)), int(round(y))) for x, y, p in ref["stars"] if p < 15000
-           and 60 < x < W - 60 and 60 < y < H - 60][:150]
+    for limit in (15000, 45000):                          # stars to compare the brightness of the frames with
+        pts = [(int(round(x)), int(round(y))) for x, y, p in ref["stars"] if p < limit
+               and 60 < x < W - 60 and 60 < y < H - 60][:150]
+        if len(pts) >= 20:
+            break
+    if len(pts) < 5:
+        raise SystemExit(f"Only {len(pts)} usable stars in the best frame ({ref['name']}): the frames cannot be compared.")
     workers = int(np.clip(free_memory() * .7 / (H * W * 60 / 2 ** 30), 1, 4))
     log(f"3. Calibrating and aligning {len(used)} frames ({workers} at a time, {need:.1f} GB of temporary files)")
     start, info = time.time(), []
@@ -269,6 +274,7 @@ def _run(t, used, ref, s, log, work, H, W, need):
                     F = np.array([info[i][0][j] for i in ids])
                     typical = np.median(F, 0)
                     q = np.array([np.median((typical / f)[(typical > 0) & (f > 0)]) for f in F])
+                    q = np.where(np.isfinite(q), q, np.nanmedian(q) if np.isfinite(q).any() else 1.)
                     longest = max(used[i]["exp"] for i in ids)
                     keep = q < CLOUDS * np.median(q) * np.array([longest / used[i]["exp"] for i in ids])
                     if not keep.all():
@@ -350,7 +356,7 @@ def _run(t, used, ref, s, log, work, H, W, need):
     for c in [c for c in stars if not c.endswith("_short")]:
         fits.PrimaryHDU(stars[c][0][sl].astype("f4")).writeto(f"{d}/stars_{c}.fit", overwrite=True)
     with open(d + "/info.json", "w") as f:
-        json.dump(dict(flats=kind != "none", flat_kind=kind,
+        json.dump(dict(flats=kind != "none", flat_kind=kind, mono=not used[0]["osc"],
                        **(dict(comet=[float(place[0] - sl[1].start), float(place[1] - sl[0].start)]) if stars else {})), f)
     fits.PrimaryHDU(full[sl].astype("u1")).writeto(d + "/overexposed.fit", overwrite=True)
     log(f"   picture {sl[1].stop - sl[1].start} x {sl[0].stop - sl[0].start}, stacked in {(time.time() - start) / 60:.1f} min")
