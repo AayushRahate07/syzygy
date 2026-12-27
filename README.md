@@ -16,28 +16,11 @@ settings file. The pictures come from fixed maths, not from generative AI.
 
 ## 🖼️ Gallery
 
-Every picture below was made with Syzygy from raw frames. Click one to see it full size.
+Every picture below was made with Syzygy from raw frames. Full-size versions are in [pictures/](pictures/); the gallery image is built by [pictures/make_gallery.py](pictures/make_gallery.py).
 
-<table align="center">
-  <tr>
-    <td align="center"><a href="pictures/M101.jpg"><img src="pictures/gallery/M101.jpg" width="180" height="180" alt="M101"></a><br><small><b>M101</b></small></td>
-    <td align="center"><a href="pictures/M13.jpg"><img src="pictures/gallery/M13.jpg" width="180" height="180" alt="M13"></a><br><small><b>M13</b></small></td>
-    <td align="center"><a href="pictures/M27.jpg"><img src="pictures/gallery/M27.jpg" width="180" height="180" alt="M27"></a><br><small><b>M27</b></small></td>
-    <td align="center"><a href="pictures/M51.jpg"><img src="pictures/gallery/M51.jpg" width="180" height="180" alt="M51"></a><br><small><b>M51</b></small></td>
-  </tr>
-  <tr>
-    <td align="center"><a href="pictures/M63.jpg"><img src="pictures/gallery/M63.jpg" width="180" height="180" alt="M63"></a><br><small><b>M63</b></small></td>
-    <td align="center"><a href="pictures/NGC%206823.jpg"><img src="pictures/gallery/NGC6823.jpg" width="180" height="180" alt="NGC 6823"></a><br><small><b>NGC 6823</b></small></td>
-    <td align="center"><a href="pictures/NGC%206888.jpg"><img src="pictures/gallery/NGC6888.jpg" width="180" height="180" alt="NGC 6888"></a><br><small><b>NGC 6888</b></small></td>
-    <td align="center"><a href="pictures/Trifid.jpg"><img src="pictures/gallery/Trifid.jpg" width="180" height="180" alt="Trifid"></a><br><small><b>Trifid</b></small></td>
-  </tr>
-  <tr>
-    <td align="center"><a href="pictures/NGC%207380.jpg"><img src="pictures/gallery/NGC7380.jpg" width="180" height="180" alt="NGC 7380"></a><br><small><b>NGC 7380 · Wizard Nebula</b></small></td>
-    <td align="center"><a href="pictures/Comet%20Nishimura.jpg"><img src="pictures/gallery/Nishimura.jpg" width="180" height="180" alt="Comet Nishimura"></a><br><small><b>Comet Nishimura (C/2023 P1)</b></small></td>
-    <td align="center"><a href="pictures/Tadpole%20Nebula%20natural.jpg"><img src="pictures/gallery/TadpoleNatural.jpg" width="180" height="180" alt="Tadpole Nebula, natural colour"></a><br><small><b>Tadpole Nebula · natural</b></small></td>
-    <td align="center"><a href="pictures/Tadpole%20Nebula%20Hubble%20style.jpg"><img src="pictures/gallery/TadpoleHubble.jpg" width="180" height="180" alt="Tadpole Nebula, Hubble style"></a><br><small><b>Tadpole Nebula · Hubble style</b></small></td>
-  </tr>
-</table>
+<p align="center">
+  <img src="pictures/gallery/gallery.jpg" width="720" alt="Gallery: M101, M13, M27, M51, M63, NGC 6823, NGC 6888, Trifid, NGC 7380, Comet Nishimura, Tadpole Nebula natural and Hubble style">
+</p>
 
 ---
 
