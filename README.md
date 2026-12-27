@@ -74,7 +74,7 @@ Examples made with it are in `pictures/`.
 
 | Step | Rule | File |
 |---|---|---|
-| 🎯 Target, type, size | folder name, FITS OBJECT, then telescope position, in a small built-in catalogue | `engine/catalog.py` |
+| 🎯 Target, type, size | folder name, FITS OBJECT, then telescope position; names are matched against a hand-made list and about 12,000 NGC, IC and Messier objects. Types: galaxy, nebula, planetary nebula, globular cluster, open cluster, comet | `engine/catalog.py` |
 | 🧹 Bad frames | star size, roundness and concentration, compared with the better frames of the same filter | `engine/frames.py` |
 | 📐 Alignment | star patterns, also after the mount turned the picture by 180 degrees; copies of a file count once | `engine/frames.py` |
 | 🧪 Calibration files | same camera, gain, offset, telescope and filter; raw files or ready-made masters; badly exposed ones are left out | `engine/calibration.py` |
@@ -177,13 +177,17 @@ with a message. Each preview also saves a `preview<N>.json` with the settings an
 ## ⚠️ Limits
 
 - Colour cameras: RGGB only. Tested with ZWO ASI533 (mono and colour) and ASI1600 mono.
-- The catalogue has about 55 objects; others are treated as galaxies unless `type` is set.
+- Objects not in the catalogue are treated as galaxies unless `type` is set. Position matching uses only the hand-made list of about 55 objects.
 - Star clusters have only been tested on M13, comets only on C/2023 P1. Ha is ignored for galaxies, clusters and comets.
 - The diffraction-spike method applies to mono nebulae only (tested on NGC 7380).
 - Filters: L, R, G, B, Ha, OIII and SII; frames through others are left out with a message. OIII and SII are used only
   without colour frames, need a mono camera, and have been tested on IC 410 only.
 - Hydrogen colour is a fixed, measured colour, not taken from each data set.
 - Without flats dust shadows stay, and very faint outer glow may be lost.
+
+## 📚 Credits
+
+Object data comes from OpenNGC by Mattia Verga and contributors, licensed CC-BY-SA-4.0. See [engine/data/README.md](engine/data/README.md).
 
 ## 🔁 After changing the code
 

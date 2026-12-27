@@ -11,3 +11,7 @@ __pycache__/
 *.tif
 *.tiff
 data/
+
+# engine/data holds the catalogue used by the code (OpenNGC extract, see engine/data/README.md)
+!engine/data/
+!engine/data/**

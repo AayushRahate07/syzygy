@@ -38,6 +38,11 @@ PRESETS = dict(
     cluster=dict(sky_brightness=.024, noise=1.0, saturation=1.3, star_strength=1.0, star_soft=14.0, warmth=1.035),
     comet=dict(object_level=.36, sharpen_steps=2, contrast_small=.08, contrast_medium=.15, contrast_large=.12, saturation=.85,
                star_strength=.9, star_soft=18.0),
+    # new kinds: same looks as their parent kind for now; tune each one on its own test picture
+    globular=dict(sky_brightness=.024, noise=1.0, saturation=1.3, star_strength=1.0, star_soft=14.0, warmth=1.035),
+    open=dict(sky_brightness=.024, noise=1.0, saturation=1.3, star_strength=1.0, star_soft=14.0, warmth=1.035),
+    planetary=dict(noise=.9, object_level=.49, sky_brightness=.05, stretch_soft=5.0, contrast_small=.08, contrast_medium=.18,
+                   contrast_large=.15, saturation=.95, star_strength=.86, star_soft=30.0, star_saturation=.65, glow_gamma=1.4),
     unknown={})
 
 
