@@ -1,7 +1,8 @@
-# Syzygy
+<h1 align="center">Syzygy</h1>
 
-*Where starlight falls into line.*
+<p align="center"><em>Where starlight falls into line.</em></p>
 
+<p align="center">
 Syzygy takes the raw FITS frames of one target and produces a finished 16-bit picture. It rejects bad frames, picks
 matching calibration files, aligns and stacks the rest, then renders the result with settings for galaxies, nebulae,
 star clusters or comets.
@@ -9,12 +10,40 @@ star clusters or comets.
 It works with colour (RGGB) and mono cameras, and stacks hundreds of frames without needing much memory. Brightness
 and noise reduction are set from measurements of each picture, and the look can be changed per target with a small
 settings file. The pictures come from fixed maths, not from generative AI.
+</p>
 
-![Nine targets: earlier separate scripts above, Syzygy below](pictures/comparison_closeups.jpg)
+---
 
-*In each pair: an earlier version above, Syzygy below.*
+## 🖼️ Gallery
 
-## Use
+Every picture below was made with Syzygy from raw frames. Click one to see it full size.
+
+<table align="center">
+  <tr>
+    <td align="center" width="200"><a href="pictures/M101.jpg"><img src="pictures/gallery/M101.jpg" width="200" height="200" alt="M101"></a><br><b>M101</b></td>
+    <td align="center" width="200"><a href="pictures/M13.jpg"><img src="pictures/gallery/M13.jpg" width="200" height="200" alt="M13"></a><br><b>M13</b></td>
+    <td align="center" width="200"><a href="pictures/M27.jpg"><img src="pictures/gallery/M27.jpg" width="200" height="200" alt="M27"></a><br><b>M27</b></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="pictures/M51.jpg"><img src="pictures/gallery/M51.jpg" width="200" height="200" alt="M51"></a><br><b>M51</b></td>
+    <td align="center"><a href="pictures/M63.jpg"><img src="pictures/gallery/M63.jpg" width="200" height="200" alt="M63"></a><br><b>M63</b></td>
+    <td align="center"><a href="pictures/NGC%206823.jpg"><img src="pictures/gallery/NGC6823.jpg" width="200" height="200" alt="NGC 6823"></a><br><b>NGC 6823</b></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="pictures/NGC%206888.jpg"><img src="pictures/gallery/NGC6888.jpg" width="200" height="200" alt="NGC 6888"></a><br><b>NGC 6888</b></td>
+    <td align="center"><a href="pictures/Trifid.jpg"><img src="pictures/gallery/Trifid.jpg" width="200" height="200" alt="Trifid"></a><br><b>Trifid</b></td>
+    <td align="center"><a href="pictures/NGC%207380.jpg"><img src="pictures/gallery/NGC7380.jpg" width="200" height="200" alt="NGC 7380"></a><br><b>NGC 7380 · Wizard Nebula</b></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="pictures/Comet%20Nishimura.jpg"><img src="pictures/gallery/Nishimura.jpg" width="200" height="200" alt="Comet Nishimura"></a><br><b>Comet Nishimura (C/2023 P1)</b></td>
+    <td align="center"><a href="pictures/Tadpole%20Nebula%20natural.jpg"><img src="pictures/gallery/TadpoleNatural.jpg" width="200" height="200" alt="Tadpole Nebula, natural colour"></a><br><b>Tadpole Nebula · natural</b></td>
+    <td align="center"><a href="pictures/Tadpole%20Nebula%20Hubble%20style.jpg"><img src="pictures/gallery/TadpoleHubble.jpg" width="200" height="200" alt="Tadpole Nebula, Hubble style"></a><br><b>Tadpole Nebula · Hubble style</b></td>
+  </tr>
+</table>
+
+---
+
+## 🚀 Use
 
 Target folders are only read; everything is written to `output/<target>`.
 
@@ -32,7 +61,7 @@ Run one target at a time. Frames are stacked from temporary files, so memory use
 there are; disk space for them is checked first (40 colour frames: 2 GB, 280 mono frames of 16 megapixels: 9 GB) and
 they are deleted afterwards.
 
-## Folders
+## 📁 Folders
 
 Put this folder next to the target folders; frames go into `<target>/data/lights` (mono cameras may use `L`, `R`,
 `G`, `B` below that) and calibration files into `data/bias`, `data/darks` and `data/flats`:
@@ -43,29 +72,33 @@ Put this folder next to the target folders; frames go into `<target>/data/lights
 
 Examples made with it are in `pictures/`.
 
-## What it decides by itself
+## 🧭 What it decides by itself
 
 | Step | Rule | File |
 |---|---|---|
-| Target, type, size | folder name, FITS OBJECT, then telescope position, in a small built-in catalogue | `engine/catalog.py` |
-| Bad frames | star size, roundness and concentration, compared with the better frames of the same filter | `engine/frames.py` |
-| Alignment | star patterns, also after the mount turned the picture by 180 degrees; copies of a file count once | `engine/frames.py` |
-| Calibration files | same camera, gain, offset, telescope and filter; raw files or ready-made masters; badly exposed ones are left out | `engine/calibration.py` |
-| No flats | a stored light pattern of the telescope, if there is one for that setup and date (`flats/*.json`) | `engine/calibration.py` |
-| Stacking | weights by noise and sharpness, rejects outliers and cloudy frames, short frames fill burnt-out stars | `engine/stack.py` |
-| Colours | red, green and blue are lined up tile by tile, then balanced on field stars | `engine/prepare.py` |
-| Galaxies | finds all galaxies in the field, tells spirals from smooth ones, keeps knots and cores, removes specks | `engine/galaxy.py` |
-| Nebulae | edited without stars, which are added back at the end; with Ha: hydrogen makes the picture and G and B add oxygen; without: all colours together | `engine/nebula.py` |
-| Gas filters | Ha, OIII and SII without any colour frames: brightness from all gases, colour from the gas that dominates | `engine/narrow.py` |
-| Star clusters | no star is ever removed; one stretch for the whole picture | `engine/cluster.py` |
-| Comets | recognised by name (such as C/2023 P1); followed through all frames, so that comet and stars are both sharp | `engine/comet.py` |
+| 🎯 Target, type, size | folder name, FITS OBJECT, then telescope position, in a small built-in catalogue | `engine/catalog.py` |
+| 🧹 Bad frames | star size, roundness and concentration, compared with the better frames of the same filter | `engine/frames.py` |
+| 📐 Alignment | star patterns, also after the mount turned the picture by 180 degrees; copies of a file count once | `engine/frames.py` |
+| 🧪 Calibration files | same camera, gain, offset, telescope and filter; raw files or ready-made masters; badly exposed ones are left out | `engine/calibration.py` |
+| 🌫️ No flats | a stored light pattern of the telescope, if there is one for that setup and date (`flats/*.json`) | `engine/calibration.py` |
+| 🧮 Stacking | weights by noise and sharpness, rejects outliers and cloudy frames, short frames fill burnt-out stars | `engine/stack.py` |
+| 🎨 Colours | red, green and blue are lined up tile by tile, then balanced on field stars | `engine/prepare.py` |
+| 🌀 Galaxies | finds all galaxies in the field, tells spirals from smooth ones, keeps knots and cores, removes specks | `engine/galaxy.py` |
+| 🌸 Nebulae | edited without stars, which are added back at the end; with Ha: hydrogen makes the picture and G and B add oxygen; without: all colours together | `engine/nebula.py` |
+| 🔴 Gas filters | Ha, OIII and SII without any colour frames: brightness from all gases, colour from the gas that dominates | `engine/narrow.py` |
+| ✨ Star clusters | no star is ever removed; one stretch for the whole picture | `engine/cluster.py` |
+| ☄️ Comets | recognised by name (such as C/2023 P1); followed through all frames, so that comet and stars are both sharp | `engine/comet.py` |
 
-## How it improves: the comet
+---
+
+## ☄️ How it improves: the comet
 
 Every new kind of target shows what is still missing. Comet C/2023 P1 (Nishimura) was a surprise test: twenty frames
 of one minute, taken with the comet only 11 to 15 degrees above the horizon.
 
-![Comet Nishimura before and after comet mode](pictures/comet_before_after.jpg)
+<p align="center">
+  <img src="pictures/comet_before_after.jpg" alt="Comet Nishimura before and after comet mode" width="90%">
+</p>
 
 | | Before | After |
 |---|---|---|
@@ -77,11 +110,13 @@ of one minute, taken with the comet only 11 to 15 degrees above the horizon.
 Both pictures come from the same raw frames. Still visible: a faint smear below the brightest stars and a faint dust
 shadow at the top right.
 
-## How it improves: the Tadpole Nebula
+## 🌸 How it improves: the Tadpole Nebula
 
 IC 410 through gas filters only: 53 frames of Ha, 64 of OIII and 65 of SII, five minutes each, about 15 hours in all.
 
-![Tadpole Nebula before and after](pictures/tadpole_before_after.jpg)
+<p align="center">
+  <img src="pictures/tadpole_before_after.jpg" alt="Tadpole Nebula before and after" width="90%">
+</p>
 
 | | Before | After |
 |---|---|---|
@@ -97,11 +132,13 @@ style* (sulphur red, hydrogen gold, oxygen blue) is false colour; switch it on i
 
 Still visible: stars take on a slight tint, and there is some fine grain at full size.
 
-## How it improves: the Wizard Nebula
+## 🌟 How it improves: the Wizard Nebula
 
 NGC 7380 in red, green and blue: 69 frames of two minutes, taken in very steady air.
 
-![Wizard Nebula before and after](pictures/wizard_before_after.jpg)
+<p align="center">
+  <img src="pictures/wizard_before_after.jpg" alt="Wizard Nebula before and after" width="90%">
+</p>
 
 | | Before | After |
 |---|---|---|
@@ -113,7 +150,7 @@ NGC 7380 in red, green and blue: 69 frames of two minutes, taken in very steady 
 The left picture was made after the first fix. The spikes are real: they come from the telescope. Still visible: gas that
 is a little soft at full size, and a blue glare at the right edge from a bright star just outside the picture.
 
-## Star diffraction spikes
+## 💫 Star diffraction spikes
 
 Bright stars in mono nebulae are now taken out whole: their core, glow and diffraction spikes. The glow is measured on
 the brightest stars and subtracted, so no disc is cut out of the gas, and the stars are added back unsharpened. This
@@ -124,7 +161,7 @@ rings around bright stars; a test of the new method on a colour nebula is the ne
 The same change to hot-pixel detection also affects mono stacks only: a mono M63 stacked again from RAW differs from
 the approved picture by about 1 out of 255. Colour frames give the same keep-or-reject verdicts as before.
 
-## Changing the look
+## 🎛️ Changing the look
 
 Create or edit `targets/<folder name>.json`. Only list what you want to change:
 
@@ -139,7 +176,7 @@ Create or edit `targets/<folder name>.json`. Only list what you want to change:
 Every value is limited to the safe range in `LIMITS` (`engine/settings.py`); unknown names are ignored
 with a message. Each preview also saves a `preview<N>.json` with the settings and measured quality.
 
-## Limits
+## ⚠️ Limits
 
 - Colour cameras: RGGB only. Tested with ZWO ASI533 (mono and colour) and ASI1600 mono.
 - The catalogue has about 55 objects; others are treated as galaxies unless `type` is set.
@@ -150,8 +187,13 @@ with a message. Each preview also saves a `preview<N>.json` with the settings an
 - Hydrogen colour is a fixed, measured colour, not taken from each data set.
 - Without flats dust shadows stay, and very faint outer glow may be lost.
 
-## After changing the code
+## 🔁 After changing the code
 
     python tests/same_pictures.py output
 
 renders every target from its stacks again and reports pictures that no longer match the approved ones in `pictures/`.
+
+<p align="center">
+  <br>
+  ✨ &nbsp; Made with patience, one clear night at a time &nbsp; ✨
+</p>
